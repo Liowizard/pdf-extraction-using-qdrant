@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>1. Sync PDFs from folder</h2>
+    <p style="font-size:0.85rem;color:#9ca3af;">
+        Source folder: <code>{{ pdf_folder }}</code><br />
+        All PDFs inside this folder will be scanned, text/images/tables extracted,
+        and indexed in Qdrant.
+    </p>
+    <form action="{{ url_for('sync') }}" method="post">
+        <button type="submit">Sync &amp; Index PDFs</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>2. Ask a question</h2>
+    <form action="{{ url_for('search') }}" method="post">
+        <input
+                type="text"
+                name="query"
+                placeholder="Example: What is cash flow from operations in FY26E?"
+                value="{{ query or '' }}"
+        />
+        <button type="submit">Search</button>
+    </form>
+
+    {% if direct_answer %}
+    <div style="margin-top:1rem;padding:0.75rem 1rem;border-radius:0.5rem;background:#022c22;color:#bbf7d0;font-size:0.9rem;">
+        <strong>Direct answer from table:</strong><br />
+        {{ direct_answer }}
+    </div>
+    {% endif %}
+
+    {% if hits %}
+    <div class="results">
+        <p style="font-size:0.8rem;color:#9ca3af;">
+            Showing {{ hits|length }} nearest results for: <strong>{{ query }}</strong>
+        </p>
+
+        {% for h in hits %}
+        <div class="hit">
+            {% if h.image_relpath %}
+            <div>
+                <img src="{{ url_for('static', filename=h.image_relpath) }}" alt="Result image" />
+            </div>
+            {% endif %}
+            <div>
+                <div class="meta">
+                    <span class="badge">{{ h.type }}</span>
+                    &nbsp; Doc: {{ h.doc_id }} · Page {{ h.page }} · Score: {{ "%.3f"|format(h.score) }}
+                </div>
+                <div class="content-snippet">
+                    {{ h.content[:600] }}{% if h.content|length > 600 %}…{% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

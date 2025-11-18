@@ -1,0 +1,13 @@
+Flask==3.0.3
+Werkzeug==3.0.3
+
+qdrant-client==1.9.1
+PyMuPDF==1.24.9
+sentence-transformers==3.0.1
+transformers==4.44.0
+torch>=2.0.0
+Pillow==10.3.0
+
+camelot-py[cv]==0.11.0
+opencv-python==4.10.0.84
+pandas==2.2.2
